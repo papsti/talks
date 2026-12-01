@@ -1,0 +1,344 @@
+---
+title: "💻 Math modelling<br>in the wild 🌲"
+author: "<br>Irena Papst, PhD<br>_she/her_<br><br>Research scientist<br>Public Health Agency of Canada"
+format: 
+  revealjs:
+    incremental: true
+    include-in-header: 
+      text: |
+        <style>
+        .centre-title {
+          margin: 0;
+          position: absolute;
+          top: 30%;
+          left: 0%;
+          -ms-transform: translateY(-50%), translateX(-50%);
+          transform: translateY(-50%), translateX(-50%);
+        }
+        .centre-content {
+          margin: 0;
+          position: absolute;
+          top: 20%;
+          left: 0%;
+          -ms-transform: translateY(-50%), translateX(-50%);
+          transform: translateY(-50%), translateX(-50%);
+        }
+        </style>
+editor: visual
+---
+
+![](figs/phac-directory.png){fig-align="center"}
+
+::: notes
+applied mathematician, mathematical modeller (disease ecology/epidemiology)
+
+currently a research scientist at the Public Health Agency of Canada (PHAC), a part of the federal Government of Canada
+
+done a lot of school, but perhaps most importantly...
+:::
+
+------------------------------------------------------------------------
+
+![](figs/student-cards.jpg){fig-align="center"}
+
+::: notes
+i've spent a lot of time at mcmaster!
+
+first as an undergraduate, then as a master's student, and then i came back to do a postdoctoral fellowship with dr. david earn after i had completed my phd
+:::
+
+------------------------------------------------------------------------
+
+\
+\
+
+![](figs/collaborators.png){fig-align="center"}
+
+::: notes
+i still collaborate with him and a few other faces you may recognize, and the work you'll see today was done in collaboration with this group
+:::
+
+------------------------------------------------------------------------
+
+## ❗ Disclaimer {.centre-title}
+
+All opinions and views expressed are my own and in no way represent the Public Health Agency of Canada or of the Government of Canada.
+
+::: notes
+most of the work you'll see today was done while I was a postdoc at McMaster (before I joined PHAC)
+:::
+
+::: centre-title
+## 🧠 What does a math modeller do (in the wild)?
+
+<https://tinyurl.com/3MB3-lec1>
+:::
+
+::: notes
+*time check: 14:36*
+
+so now let me give you a taste what i do as a math modeller, and specifically what i've been doing for the last two years
+:::
+
+## 😷 COVID-19 modelling {.centre-title}
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.001.png)
+
+::: notes
+math modelling really broke into the mainstream with the COVID-19 pandemic, specifically infectious disease modelling
+:::
+
+------------------------------------------------------------------------
+
+![](figs/osat.png)
+
+::: notes
+the modelling i'll talk about today was actually done in support of the ontario science advisory table
+
+this was before my time at PHAC and OSAT is in no way affiliated with PHAC or the federal government!
+:::
+
+------------------------------------------------------------------------
+
+![](figs/PHAC-modelling.png){fig-align="center" width="1024"}
+
+::: {style="font-size: 50%;"}
+<https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/epidemiological-economic-research-data/mathematical-modelling.html>
+:::
+
+::: notes
+while we don't release public forecasts anymore, we still make them and pass them on to internal sources (or "clients") like dr. theresa tam, the federal cabinet, etc, to keep them updated on the ongoing COVID situation
+
+*time check: 14:38*
+:::
+
+# 📈 The highs
+
+::: notes
+so let's start with the highs of mathematical modelling
+:::
+
+## 🧠 What are the advantages of math modelling? {.centre-title}
+
+<https://tinyurl.com/3MB3-lec1>
+
+::: notes
+in general, but for instance, during a pandemic?
+
+*time check: 14:43*
+:::
+
+## 📖 Story time: Forecast from 21 Feb 2021 {.centre-title}
+
+::: notes
+this was a forecast made for OSAT, not by PHAC!
+
+this is for the province of ontario, canada
+
+the first time variants became a factor in ontario was in early 2021
+
+not sure about you all, but this feels like years ago to me, so let's first remind ourselves what was going on at the time
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-1.png){fig-align="center"}
+
+::: notes
+in the **lead up** to the forecast date, marked here with a **dashed line**, we saw a slow and steady increase in **infection reports** 
+
+and while **2000/3000 infections** reported in a province of almost **15 million** may not seem like much, the **strain** on the healthcare system was beginning to show
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-2.png){fig-align="center"}
+
+::: notes
+you can see **ICU occupancy** had also been rising with infection reports
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-3.png){fig-align="center"}
+
+::: notes
+and we had actually surpassed the **pre-COVID ICU capacity** threshold for the entire province 
+
+while we did expand ICU capacity in response to the pandemic, it was achieved through **hugely disruptive measures**, including **cancellations of "elective" surgeries** that sound optional, but may actually be lifesaving down the line 
+
+this was the beginning of a **potential crisis** in our hospitals, and we had to act
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-4.png){fig-align="center"}
+
+::: notes
+in response to rising infection reports and ICU occupancy, the government implemented **several interventions**, namely 
+
+lockdowns in Toronto and Peel in late november, the **two most populous health regions in the province** (representing about 30% of the provincial population) - followed by a **province-wide shutdown** on 26 december - and then ultimately a **province-wide stay-at-home order** in mid-January
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-5.png){fig-align="center"}
+
+::: notes
+the combination of these interventions finally began **decreasing** infection reports and **pretty sharply** compared to the original incline, though **decline in ICU occupancy** was **slower**
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-6.png){fig-align="center"}
+
+::: notes
+the stay-at-home order was **set to expire** in early march, and since things were looking good, it was looking **likely** that the province **wouldn't extend it**
+
+so the **question** at the time (as it usually is in these forecasts) was
+:::
+
+------------------------------------------------------------------------
+
+## 🤔 Is it safe to loosen restrictions? {.centre-title}
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-6.png){fig-align="center"}
+
+::: notes
+**just** looking at the trends in infection reports and ICU occupancy, you may think *"yes, it should be safe to reopen!"*
+
+ICU occupancy was **still high** but **trending downward**, and we know the ICU trend is **lagged** from infection reports---people enter the ICU some time after testing positive and then they may stay in the ICU for a while
+
+but there's **another piece of the puzzle** that isn't clear from infection reports or ICU occupancy
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-7.png){fig-align="center"}
+
+::: notes
+**under the hood**, the Alpha varaint (aka strain **B.1.1.7**) had made its way into the province
+
+this variant is about **50% more transmissible** compared to resident strains at the time
+
+it was first confirmed in the province **coincidentally** on the same day as the province-wide shutdown, **26 december**
+
+by the forecast date, it represented about **20%** of infection reports
+
+we were particularly concerned about Alpha because **despite** the fact that our public health interventions were **successfully driving infection reports down pretty rapidly**, Alpha was finding a way to **increase its frequency** over this period... *scary!*
+
+we also saw what alpha had done in the UK, which was about a month ahead of us in this surge, and so we were quite concerned
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-context-7.png){fig-align="center"}
+
+Trends in [**infection reports**]{style="font-weight:600;"} and [**ICU occupancy**]{style="color:#6F3B42;font-weight:600;"} favoured reopening, while [**Alpha**]{style="color:#CE9A70;font-weight:600;"} threatened it.
+
+::: notes
+so that's where math modelling can help! it can be used to figure out how these opposing forces would shake out and what the net effect would be
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-forecast-1.png){.centre-content fig-align="center"}
+
+::: notes
+so we fit transmission to the infection report data (the **black curve**) and then
+
+so we made **two forecasts** at the time:
+
+1\. one where we **explicitly modelled the increasing frequency** of the Alpha variant and its subsequent effect on the spread of the disease in the province, (**extended model**)
+
+2\. a "no variant" forecast where there was no explicit effect of a new variant
+
+in each scenario, we simulated the effect of the stay-at-home ordering being allowed to expire
+
+the curve is the median forecast in each case and the band around each curve represents 95% confidence intervals
+
+and here is **what happened** actually happened
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-forecast-2.png){.centre-content fig-align="center"}
+
+::: notes
+these **hollow points** are still infection reports, just those observed after the forecast date
+
+you can see that the forecast where we explicitly included an effect of the Alpha variant, we **caught the third wave takeoff**
+
+while the "no variant" forecast showed some take-off due to the stay-at-home order expiring, but **grossly underestimated the magnitude of the uptick** resulting from the measures relaxing
+:::
+
+------------------------------------------------------------------------
+
+![](figs/feb-forecast-2.png){.centre-content fig-align="center"}
+
+Infection reports *alone* could not signal<br>the start of the [third wave]{style="color:#CE9A70;font-weight:600;"}.
+
+::: notes
+infection reports alone...
+
+and that **including the variant** in our model was **crucial** for this forecast
+
+*time check: 14:51*
+:::
+
+# ❓ The hows
+
+::: notes
+so how do we do it?
+:::
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.002.png){fig-align="center" width="1023"}
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.003.png){fig-align="center"}
+
+::: notes
+so let's start with what the data is we're fitting to
+:::
+
+------------------------------------------------------------------------
+
+## 📊 Data
+
+. . .
+
+![](figs/infection-reports.png){fig-align="center" width="650"}
+
+::: notes
+this is usually what we are trying to forecast for a few weeks into the future
+:::
+
+. . .
+
+::: {style="font-size: 75%;"}
+Number of (reported) **cases** or **infection reports** in Ontario
+:::
+
+. . .
+
+::: {style="font-size: 50%;"}
+-   **underestimate** of actual infections, **delay** of 1-2 weeks
+-   depend on **testing availability** and **behaviour**
+:::
+
+. . .
+
+::: {style="font-size: 75%;"}
+Can also fit to and forecast **hospitalizations**, **ICU admissions**, **deaths** simultaneously
+:::
+
+::: notes
+the other input into the fitting step is
+:::

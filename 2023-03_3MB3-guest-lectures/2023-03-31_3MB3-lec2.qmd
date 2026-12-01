@@ -1,0 +1,498 @@
+---
+title: "💻 Math modelling<br>in the wild 🌲<br><small>pt.2</small>"
+author: "<br>Irena Papst, PhD<br>_she/her_<br><br>Research scientist<br>Public Health Agency of Canada"
+format: 
+  revealjs:
+    incremental: true
+    include-in-header: 
+      text: |
+        <style>
+        .centre-title {
+          margin: 0;
+          position: absolute;
+          top: 30%;
+          left: 0%;
+          -ms-transform: translateY(-50%), translateX(-50%);
+          transform: translateY(-50%), translateX(-50%);
+        }
+        .centre-content {
+          margin: 0;
+          position: absolute;
+          top: 20%;
+          left: 0%;
+          -ms-transform: translateY(-50%), translateX(-50%);
+          transform: translateY(-50%), translateX(-50%);
+        }
+        </style>
+editor: visual
+---
+
+## ❗ Disclaimer {.centre-title}
+
+All opinions and views expressed are my own and in no way represent the Public Health Agency of Canada or of the Government of Canada.
+
+::: notes
+start with a recap of last time
+:::
+
+# 📈 The highs
+
+------------------------------------------------------------------------
+
+![](figs/feb-forecast-2.png){.centre-content fig-align="center"}
+
+Infection reports *alone* could not signal<br>the start of the [third wave]{style="color:#CE9A70;font-weight:600;"}.
+
+# ❓ The hows
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.002.png){fig-align="center" width="1023"}
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.004.png){fig-align="center"}
+
+## 💭 Model
+
+We use a **compartmental** epidemiological model (SEIR framework)
+
+![](figs/flowchart1.png){fig-align="center" width="1071"}
+
+------------------------------------------------------------------------
+
+## 💭 Model
+
+New infections (and thus **infection reports**, our forecast target) are governed by **transmission**: susceptible $\rightarrow$ exposed
+
+![](figs/flowchart1.png){fig-align="center" width="1071"}
+
+::: notes
+however, new infections (and thus infection reports, the data we're usually calibrating to) are governed by transmission, so the susceptible to exposed pathway is the one we focus on
+:::
+
+------------------------------------------------------------------------
+
+## 😷 Transmission
+
+We model **transmission** as
+
+$$
+\quad  S(t)  \xrightarrow{(\color{#CE9A70}{\text{force of infection}}) \times S(t)} E(t)
+$$
+
+where $S(t) =$ susceptibles at time t, and $E(t) =$ exposeds.
+
+::: notes
+transmission converts susceptibles to exposeds
+
+the **per capita rate** with which this **conversion** happens is called the **force of infection**
+:::
+
+Then we assume
+
+$$
+\color{#CE9A70}{\text{force of infection} = \beta \times \frac{I(t)}{N}}
+$$ for $I(t) =$ infecteds and $N$, the total population size.
+
+::: notes
+the **basic structure** of the force of infection in our model (though it's actually more complicated because we have different types of infecteds)
+:::
+
+------------------------------------------------------------------------
+
+## 😷 Transmission
+
+$$
+\color{#CE9A70}{\text{force of infection} = \beta \times \frac{I(t)}{N}}
+$$
+
+-   $\color{#CE9A70}{\beta}$: transmission rate (# of **transmission opportunities** per individual per day, depends on the average **contact rate** between individuals)
+
+::: notes
+**transmission opportunities**
+:::
+
+-   $\color{#CE9A70}{\frac{I(t)}{N}}$: probability of **encountering an infective** during a transmission opportunity at time $\color{#CE9A70}{t}$, (assuming **homogeneous mixing**)
+
+::: notes
+probability of encountering an infective (**encounters are random**)
+
+the key parameter we want to fit is $\beta$
+:::
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.005.png){fig-align="center"}
+
+------------------------------------------------------------------------
+
+## 🔧 Calibration
+
+. . .
+
+Transmission, $\color{#CE9A70}{\beta}$, does **not** remain constant over time!
+
+::: notes
+does anyone want to take a guess at what might change transmission over time?
+:::
+
+. . .
+
+::: {style="font-size: 75%;"}
+Depends on:
+
+-   public health **measures**
+-   population **behaviour**
+-   mix of **variants** floating around
+-   **vaccine** coverage
+:::
+
+. . .
+
+Assume $\color{#CE9A70}{\beta(t)}$ is **piecewise-constant**, and re-estimate when there has been a **significant change in public health measures and/or behaviour** (e.g. restrictions loosening, stay-at-home order).
+
+. . .
+
+::: {style="font-size: 75%;"}
+Effects of **variants** and **vaccines** are **incorporated explicitly**---we're not trying to fit this.
+:::
+
+------------------------------------------------------------------------
+
+## 🔧 Calibration
+
+![](figs/betademo-1.png){fig-align="center"}
+
+::: notes
+here is an example of what a fitted beta(t) might look like
+:::
+
+------------------------------------------------------------------------
+
+![](figs/collages/collages.006.png){fig-align="center"}
+
+------------------------------------------------------------------------
+
+## 🔮 Forecasting
+
+![](figs/betademo-1.png){fig-align="center"}
+
+We make **assumptions** on $\color{#CE9A70}{\beta(t)}$ in the forecast period.
+
+::: notes
+we make...
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 Forecasting
+
+![](figs/betademo2-1.png){fig-align="center" width="2016"}
+
+Start with **latest** $\color{#CE9A70}{\beta}$ (from last estimation window).
+
+::: notes
+start with...
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 Forecasting
+
+![](figs/betademo-1.png){fig-align="center"}
+
+In **forecast period**, either:
+
+::: nonincremental
+<br>
+
+<br>
+:::
+
+::: notes
+in forecast period...
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 Forecasting
+
+![](figs/betademo3-1.png){fig-align="center"}
+
+In **forecast period**, either:
+
+::: nonincremental
+1.  use latest $\color{#CE9A70}{\beta}$ (**status quo** forecast)
+
+    <br>
+:::
+
+::: notes
+use latest...
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 Forecasting
+
+![](figs/betademo4-1.png){fig-align="center"}
+
+In **forecast period**, either:
+
+::: nonincremental
+1.  use latest $\color{#CE9A70}{\beta}$ (**status quo** forecast)
+
+2.  increase (or decrease) transmission by **x%** relative to latest $\color{#CE9A70}{\beta}$
+:::
+
+::: notes
+increase (or decrease)...
+
+that's the general procedure we employ
+
+now that we've talked about some benefits/advantages of math modelling, and you know how the sausage is made, let's talk about
+:::
+
+------------------------------------------------------------------------
+
+# 📉 The lows
+
+------------------------------------------------------------------------
+
+## 🧠 What are some limitations of and difficulties in math modelling? {.centre-title}
+
+[https://tinyurl.com/3MB3-guest-lec](https://tinyurl.com/3MB3-guest-lechttps://tinyurl.com/3MB3-guest-lec)
+
+------------------------------------------------------------------------
+
+## 📖 Story time: Omicron {.centre-title}
+
+------------------------------------------------------------------------
+
+![](figs/omi-timeline-1.png){fig-align="center"}
+
+::: notes
+let's go back to the end of 2021...
+
+run through timeline
+
+red points are to be trusted less than usual, for reasons i will explain later, but the picture in infection reports didn't look *terrible*
+:::
+
+------------------------------------------------------------------------
+
+![](figs/omi-timeline-2.png){fig-align="center"}
+
+::: notes
+but when we looked at acute care occupancy (so that's hospital occupancy minus ICU, which is usually a very small part of general hospitalizations), the picture was much scarier
+
+at this point in january, the question was...
+:::
+
+------------------------------------------------------------------------
+
+## 🤔 How safe is the 31 Jan reopening? {.centre-title}
+
+------------------------------------------------------------------------
+
+## ⛰️ Modelling challenges at the time
+
+. . .
+
+**Synchronized surges** of Omicron across similar jurisdictions around the world
+
+. . .
+
+![](figs/surge-sync.png){fig-align="center" width="799"}
+
+::: notes
+didn't really have the benefit of analyses and parameter estimates from elsewhere for this new variant
+
+couldn't compare to south africa
+
+(in the alpha wave, we benefited greatly from parameter estimates from the UK, which was about a month ahead of us in their surge)
+:::
+
+------------------------------------------------------------------------
+
+## ⛰️ Modelling challenges at the time
+
+Disease surveillence was **significantly limited**
+
+. . .
+
+**Tests completed**
+
+![](figs/test-vol.png){fig-align="center"}
+
+::: notes
+relatively small number given we were taking off exponentially... low supply or low demand?
+:::
+
+------------------------------------------------------------------------
+
+## ⛰️ Modelling challenges at the time
+
+Disease surveillence was **significantly limited**
+
+**Test positivity**
+
+![](figs/percent-pos.png){fig-align="center"}
+
+::: notes
+low supply
+
+so much demand, the gov changed criteria for who in the general population can get a PCR test... need to be high risk of severe infection now (even more underreporting and bias towards detecting severe infection)
+:::
+
+------------------------------------------------------------------------
+
+## ⛰️ Modelling challenges at the time
+
+Calibrating to **acute care** (non-ICU hospital) **occupancy alone** after 15 Dec
+
+. . .
+
+Needed expected **severity** (% of infections that are hospitalized) to calibrate transmission from *hospitalizations*
+
+::: notes
+this was a big question at the time, and there was a lot of debate as to how mild this thing would be in Ontario's population specifically
+:::
+
+. . .
+
+**Identifiability issue**: at least two distinct sets of model parameters fit the hospitalization data equally well
+
+------------------------------------------------------------------------
+
+## 🔮 "Forecast" from 18 Jan 2022
+
+. . .
+
+![](figs/forecast_status_quo2-1.png){fig-align="center" width="792"}
+
+::: notes
+note these are forecasts for "acute care" occupancy, that is non-ICU hospitalizations (the vast majority of hospitalizations)
+
+just a status quo forecast, no scenarios explored for reopening
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 "Forecast" from 18 Jan 2022
+
+![](figs/forecast_status_quo2-2.png){fig-align="center"}
+
+::: notes
+but when you look at projected infection reports (assuming testing had stayed the same), we're in vastly different worlds
+
+the difference between these two worlds is how many people actually got infected in the omicron wave, a.k.a. how much natural immunity did we build up in the population
+
+if a lot of people actually got sick in that wave, reopening would pose less of a risk to hospital capacity
+
+if not many people got sick, we could have been in for a bigger hospiatlization surge
+:::
+
+. . .
+
+At the time, we didn't know **which world we were in**, so we don't know **how safe it was to reopen**.
+
+------------------------------------------------------------------------
+
+## 🔮 Forecast from 26 Jan 2022
+
+![](figs/forecast_2022-01-26-1.png){fig-align="center" width="966"}
+
+::: notes
+we did get some severity estimates from PHO that helped us make a real forecast
+
+but even then we had to consider a bunch of scenarios beacuse there were so many unknowns
+:::
+
+------------------------------------------------------------------------
+
+## 🔮 Forecast from 26 Jan 2022
+
+![](figs/forecast_2022-01-26-2.png){fig-align="center" width="966"}
+
+::: notes
+thankfully we ended up on the best case scenario curve!
+:::
+
+------------------------------------------------------------------------
+
+# 🧠 What are your take-home messages about math modelling from these stories? {.centre-title}
+
+[https://tinyurl.com/3MB3-guest-lec](https://tinyurl.com/3MB3-guest-lechttps://tinyurl.com/3MB3-guest-lec)
+
+# 🥳 Getting involved
+
+## 🇨🇦 Public Health Risk Sciences Division
+
+::: columns
+::: {.column width="60%"}
+![](figs/phac-directory.png)
+:::
+:::
+
+## 🇨🇦 Public Health Risk Sciences Division
+
+::: columns
+::: {.column width="60%"}
+![](figs/phac-directory2.jpg)
+:::
+
+::: {.column width="40%"}
+::: {style="font-size: 75%;"}
+-   Modelling and forecasting of various diseases
+
+    -   Acute respiratory infections: COVID-19, influenza, RSV
+
+    -   Emerging threats: Mpox, Zika, Ebola
+
+-   Techniques
+
+    -   compartmental
+
+    -   wastewater
+
+    -   importation risk
+
+    -   agent-based
+
+    -   etc.
+:::
+:::
+:::
+
+## 💻 How to work with us
+
+![](figs/co-op.png){fig-align="center"}
+
+## 💻 How to work with us
+
+![](figs/fswep.png){fig-align="center"}
+
+::: {style="font-size:40%;"}
+[https://www.canada.ca/en/public-service-commission/jobs/services/recruitment/students/federal-student-work-program.html](https://www.canada.ca/en/public-service-commission/jobs/services/recruitment/students/federal-student-work-program.htmlhttps://www.canada.ca/en/public-service-commission/jobs/services/recruitment/students/federal-student-work-program.html)
+:::
+
+::: notes
+-   apply to a pool (filling out an online form; fast if you have an up-to-date resume)
+
+-   if/when our team is looking for students, this is one of the first places we go
+
+-   if you were to get into the pool now and we identify you as a good candidate for a project, we could hire you to work as early as the Fall term
+
+-   these are paid positions! all pay info is public and online
+:::
+
+## 🙏 Thanks for listening! {.centre-title}
+
+[irena.papst\@canada.ca](mailto:irena.papst@canada.ca)
+
+\
+\
+
+### ❓ Any other questions?

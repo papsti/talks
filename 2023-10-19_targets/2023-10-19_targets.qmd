@@ -1,0 +1,590 @@
+---
+title: "From scripts to pipelines with `targets`"
+title-slide-attributes: 
+  data-background-color: "#3D7669"
+subtitle: "<br>[https://papsti.github.io/talks/2023-10-19_targets.html](https://papsti.github.io/talks/2023-10-19_targets.html)"
+author: "Irena Papst<br>Senior Scientist<br>Public Health Agency of Canada"
+format: 
+  revealjs:
+    theme: [default, custom.scss]
+    incremental: true
+    embed-resources: true
+---
+
+```{r setup}
+#| echo: false
+#| message: false
+library(targets)
+if(nrow(tar_meta()) > 0) tar_invalidate(everything())
+```
+
+![](figs/pexels-joshua-brown-17963031.jpg){fig-align="center"}
+
+::: notes
+Photo by Joshua Brown from Pexels: https://www.pexels.com/photo/gas-pipeline-warning-sign-17963031/
+:::
+
+------------------------------------------------------------------------
+
+```{r pipeline1}
+#| echo: false
+tar_script(
+{
+  source("R/functions.R")
+  tar_option_set(packages = c("readr", "dplyr", "ggplot2"))
+  list(
+    tar_target(file, "data.csv", format = "file"),
+    tar_target(data, get_data(file)),
+    tar_target(model, fit_model(data)),
+    tar_target(plot, plot_model(model, data))
+  )
+}, ask = FALSE)
+```
+
+```{r pipeline1-visnetwork}
+tar_visnetwork()
+```
+
+. . .
+
+Pipelining is the process of writing down a **recipe** for outputs where all dependencies are stated explicitly.
+
+::: notes
+Example code from the [`targets` user manual](https://books.ropensci.org/targets/walkthrough.html)
+
+There is more to pipelining than this definition would lead you to believe, but that's an abreviated definition that I think will be most useful for us now.
+:::
+
+------------------------------------------------------------------------
+
+# Isn't that just a script??
+
+# No! {background-color="#3D7669"}
+
+::: notes
+No, it's so much more! Let's see how with a specific example...
+:::
+ 
+# "Disease X is picking up, can you forecast it for the next few weeks?"
+
+::: notes
+This is the kind of request I might tackle with a pipeline. But it could easily be...
+- "Can you clean this data set for the team?"
+- "Can you make some plots for the presentation next Tuesday?"
+- "Can you make the tables and figures for our paper?"
+These are all tasks I've used targets for in the past! These are all tasks of moderate complexity that I would forget how to do if I stepped away from them for any amount of time...
+:::
+
+## A simple script
+
+```{r}
+#| eval: false
+#| echo: true
+library(readr); library(dplyr); library(ggplot2)
+
+# read & clean data
+data = (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+)
+
+# simulate
+sim = make_forecast(data)
+
+# plot results
+plot_forecast(sim)
+```
+
+::: notes
+And this may be just fine for what you need to do!
+
+The point of this talk is not to convince you to always use a pipeline---the point is to maybe motivate you to add pipelines to your toolkit and use when they benefit you.
+
+For instance: when you complete the first request, and then your boss goes.
+:::
+
+# "Great! Now can you add multiple forecast scenarios?"
+
+## A slightly-more-complicated script
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "9,13,17"
+library(readr); library(dplyr); library(ggplot2)
+
+# read & clean data
+data = (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+)
+
+# specify parameters
+for(scenario in c("A", "B", "C")){
+  # simulate
+  sim = make_forecast(
+    data, 
+    scenario = scenario
+  )
+  # plot results
+  plot_forecast(sim)
+}
+```
+
+::: notes
+Maybe this is slow, so...
+:::
+
+------------------------------------------------------------------------
+
+## Parallelization to the rescue?
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "2,10"
+library(readr); library(dplyr); library(ggplot2)
+library(doParallel); cl <- makeCluster(4); registerDoParallel(cl)
+
+# read & clean data
+data = (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+)
+
+# specify parameters
+foreach(scenario = c("A", "B", "C")) %dopar% {
+  # simulate
+  sim = make_forecast(
+    data, 
+    scenario = scenario
+  )
+  # plot results
+  plot_forecast(sim)
+}
+```
+
+::: notes
+Great, but what if...
+:::
+
+# What if...
+
+-   I only want to re-run certain scenarios?
+-   I'm running into errors for one scenario and need to debug?
+-   I step away for a meeting and forget which scenario results are up-to-date?
+
+::: notes
+Yes, I could edit this script to isolate some scenarios, or write a troubleshooting script to debug, or check the date modified on output files in Finder/Windows Explorer... but
+:::
+
+## That's a lot to manage!
+
+![](figs/infomercial.gif)
+
+# Enter `targets` {background-color="#3D7669"}
+
+---
+
+> "The `targets` package is a [Make](https://www.gnu.org/software/make/)-like pipeline tool for statistics and data science in R."
+>
+> -- <cite>the `targets` [user manual](https://books.ropensci.org/targets/)</cite>
+
+::: notes
+Those of you who already know what make have probably been screaming...
+:::
+
+# Just use Make!!!
+
+::: notes
+...in your heads this entire time. And my answer to that is...
+:::
+
+# I don't wanna!
+
+::: notes
+I've used Make before, in my past life as an academic. I like it. But Make is a command line utility, and
+:::
+
+::: fragment
+In a government and/or corporate setting, an R package can be easier
+:::
+
+::: fragment
+-   to install
+:::
+
+::: fragment
+-   to set up for colleagues (thanks to [`renv`](https://rstudio.github.io/renv/articles/renv.html) \<3)
+:::
+
+## Show & tell
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|3-6"
+library(readr); library(dplyr); library(ggplot2)
+
+# read & clean data
+data = (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+)
+
+# simulate
+sim = make_forecast(data)
+
+# plot results
+plot_forecast(sim)
+```
+
+## Show & tell
+
+### Before
+
+```{r}
+#| eval: false
+#| echo: true
+
+# read & clean data
+data = (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+)
+```
+
+
+### After
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|3-4|5-8|2,9"
+
+# as a target
+tar_target(
+  # name of the target
+  data,
+  # recipe for the target
+  (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+  )
+)
+```
+
+::: notes
+You can't just define targets anywhere... you define them in a pipeline file, which you can easily create as follows...
+:::
+
+## Make a `_targets.R` file
+
+```{r}
+#| eval: false
+#| echo: true
+library(targets)
+use_targets()
+```
+
+## From script to pipeline
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|1-3|5-29|7-13|14-18|19-23"
+library(targets)
+source("R/make_forecast.R"); source("R/plot_forecast.R")
+tar_option_set(packages = c("readr", "dplyr", "ggplot2", "lubridate"))
+
+# pipeline
+list(
+  # read & clean data
+  tar_target(
+    data,
+    (read_csv("data/case-counts.csv")
+      |> filter(date >= "2023-01-01")
+    )
+  ),
+  # simulate
+  tar_target(
+    sim,
+    make_forecast(data)
+  ),
+  # plot results
+  tar_target(
+    plot,
+    plot_forecast(sim)
+  )
+)
+```
+
+::: notes
+Yes, it's a new format to get used to, yes, it's more verbose, but it took no time to write up and...
+:::
+
+# The free lunch {background-color="#3D7669"}
+
+## Easy to make
+
+```{r pipeline2}
+#| echo: false
+
+file.conn = file("R/plot_forecast.R")
+writeLines(c(
+  "plot_forecast = function(sim){",
+  "(ggplot(sim,",
+  "aes(x = date, y = count))",
+  "+ geom_smooth()",
+  "+ geom_point()",
+  "+ theme_bw(base_size = 20)",
+  ")}"
+  ), file.conn
+)
+close(file.conn)
+
+tar_script({
+  library(targets)
+source("R/make_forecast.R"); source("R/plot_forecast.R")
+tar_option_set(packages = c("readr", "dplyr", "ggplot2", "lubridate"))
+
+# pipeline
+list(
+  # read & clean data
+  tar_target(
+    data,
+    (read_csv("data/case-counts.csv", show_col_types = FALSE)
+      |> filter(date >= "2023-01-01")
+    )
+  ),
+  # simulate
+  tar_target(
+    sim,
+    make_forecast(data)
+  ),
+  # plot results
+  tar_target(
+    plot,
+    plot_forecast(sim)
+  )
+)
+}, ask = FALSE)
+```
+
+```{r}
+#| echo: true
+tar_make(plot)
+```
+
+## Easy to read
+```{r}
+#| echo: true
+#| fig-height: 5
+#| fig-align: center
+tar_read(plot)
+```
+
+. . .
+
+```{r}
+#| echo: true
+#| eval: false
+tar_load(plot)
+```
+
+## Easy to visualize the pipeline
+
+```{r}
+#| echo: true
+tar_visnetwork()
+```
+
+## Only make what you need
+
+```{r}
+#| echo: false
+file.conn = file("R/plot_forecast.R")
+writeLines(c(
+  "plot_forecast = function(sim){",
+  "(ggplot(sim,",
+  "aes(x = date, y = count))",
+  "+ geom_smooth()",
+  "+ geom_point(color = 'red')",
+  "+ theme_bw(base_size = 20)",
+  ")}"
+  ), file.conn
+)
+close(file.conn)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 3
+tar_visnetwork()
+```
+
+```{r}
+#| echo: true
+tar_make()
+```
+
+## Only make what you need
+
+```{r}
+#| echo: true
+tar_visnetwork()
+```
+
+## And so much more!
+
+-   **Branching**: easily repeat sections of the pipeline
+-   **Distributed computing**: parallelize easily with [`crew`](https://wlandau.github.io/crew/) 
+-   [`tarchetypes`](https://docs.ropensci.org/tarchetypes/): target archetypes for common tasks
+
+# Learn from my mistakes {background-color="#3D7669"}
+
+## Not everything has to be a target
+
+-   Start with broad strokes, drill down into smaller pieces as needed
+    -   **Larger** targets = **bigger speed-ups** when skipped
+    -   **Smaller** targets = **more control** over what is skipped and what isn't
+-   Ask yourself:
+    -   Might this target get **updated independently** of other targets?
+    -   Is this something I'll want to **look at** down the line?
+
+## Don't be afraid to run the pipeline
+
+```{r}
+#| eval: false
+#| echo: true
+tar_make(sim)
+```
+
+. . .
+
+```
+✔ skip target data
+▶ start target sim
+✖ error target sim
+▶ end pipeline [0.278 seconds]
+Error:
+! Error running targets::tar_make()
+  Error messages: targets::tar_meta(fields = error, complete_only = TRUE)
+  Debugging guide: https://books.ropensci.org/targets/debugging.html
+  How to ask for help: https://books.ropensci.org/targets/help.html
+  Last error: object 'x' not found
+```
+
+::: fragment
+::: columns
+::: {.column width="50%"}
+Don't do this!
+
+```{r}
+#| eval: false
+#| echo: true
+
+source("R/make_forecast.R")
+debug(make_forecast)
+tar_load(data)
+make_forecast(data)
+```
+
+:::
+
+::: {.column width="50%"}
+Do this
+
+```{r}
+#| eval: false
+#| echo: true
+
+# insert browser() statement 
+# into make_forecast()
+tar_make(sim,
+         callr_function = NULL)
+```
+:::
+:::
+:::
+
+::: notes
+Mind your business
+
+More debugging tips in the manual!
+:::
+
+## Be explicit
+
+. . .
+
+Don't do this!
+
+```{r}
+#| eval: false
+#| echo: true
+
+tar_target(
+  data,
+  (read_csv("data/case-counts.csv")
+   |> filter(date >= "2023-01-01")
+  )
+)
+```
+
+. . .
+
+Do this
+
+```{r}
+#| eval: false
+#| echo: true
+
+tar_target(
+  data.file,
+  "data/case-counts.csv",
+  format = "file"
+) # track the file!!!
+tar_target(
+  data,
+  (read_csv(data.file)
+   |> filter(date >= "2023-01-01")
+  )
+)
+```
+
+## Dynamic branching > static branching
+
+- **Static** branching
+  - Targets generated **before** pipeline is run
+  - Clearly named targets generated (`sim_ON`)
+  - More annoying to aggregate
+- **Dynamic** branching
+  - Targets generated at run-time   
+  - Cryptic names (`sim_3e0e0255`)
+  - Automagic
+
+# Final thoughts {background-color="#3D7669"}
+
+## You don't always need a pipeline...
+
+-   Short, one-off task? Maybe write a **script**
+-   Multi-step process, will have to run again, will have to pass off to a colleage? Maybe write a **pipeline**
+
+## ...but you can still set yourself up for success
+
+-   Adopt file structure compatible with `targets` pipelines (and R packages)
+    -   Define functions in `R/`
+-   Document functions as if you're going to package them
+    -   Use `roxygen`
+
+::: notes
+I generally work as if I'm going to pipeline and/or package down the line. Lowers the barrier for entry if I do want to work, and doesn't really take me much more time. Two key habits I'd encourage.
+:::
+
+# Getting started
+
+-   **New to pipelines?**
+    -   Read the [`targets` user manual](https://books.ropensci.org/targets/walkthrough.html)!
+    -   Convert a working script to a pipeline
+-   **Already a pipeline user?** 
+    -   Read the [`targets` user manual](https://books.ropensci.org/targets/walkthrough.html)!
+    -   Check out branching, [`crew`](https://wlandau.github.io/crew/) and [`tarchetypes`](https://docs.ropensci.org/tarchetypes/) to go further
+    
+# Thank you! {background-color="#3D7669"}
+
+[https://papsti.github.io/talks/2023-10-19_targets.html](https://papsti.github.io/talks/2023-10-19_targets.html)

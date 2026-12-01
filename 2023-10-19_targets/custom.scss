@@ -1,0 +1,22 @@
+/*-- scss:defaults --*/
+
+$link-color: #3D7669;
+$code-color: #3D7669;
+
+$dark-bg-text-color:	#fff;
+$dark-bg-link-color: #BDD5D1;
+$dark-bg-code-color:	#BDD5D1;
+
+$font-family-sans-serif: Helvetica;
+$presentation-heading-font-weight: 300;
+$presentation-h1-font-size: 2em;
+$presentation-h2-font-size:	1.25em;
+$presentation-h3-font-size:	1em;
+$presentation-h4-font-size:	0.75em;
+
+/*-- scss:rules --*/
+
+.reveal .slide blockquote {
+  border-left: 3px solid $text-muted;
+  padding-left: 0.5em;
+}
