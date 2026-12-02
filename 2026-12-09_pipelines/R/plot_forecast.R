@@ -2,6 +2,6 @@ plot_forecast <- function(sim){
 (ggplot(sim,
 aes(x = date, y = count))
 + geom_smooth()
-+ geom_point(color = 'red')
++ geom_point()
 + theme_bw(base_size = 20)
 )}
