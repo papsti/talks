@@ -1,0 +1,828 @@
+---
+title: "Manage your analyses with ease using `{targets}`"
+title-slide-attributes: 
+  data-background-color: "#5E78EB"
+subtitle: "<br>[https://papsti.github.io/talks/2025-01-22_targets.html](https://papsti.github.io/talks/2025-01-22_targets.html)"
+author: "Irena Papst<br>Scientist, infectious disease modelling<br>Public Health Agency of Canada"
+execute:
+  warning: false
+format: 
+  revealjs:
+    theme: [default, custom.scss]
+    incremental: true
+    embed-resources: true
+---
+
+```{r setup}
+#| echo: false
+#| message: false
+suppressWarnings(library(targets))
+if(nrow(tar_meta()) > 0) tar_invalidate(everything())
+```
+ 
+# The ask {background-color="#5E78EB"}
+
+---
+
+- "Can you combine these datasets for the team?"
+- "Can you make some plots for our Tuesday morning slide deck?"
+- "Can you make the tables and figures for our manuscript?"
+- "Can you forecast disease X for the next few weeks?"
+
+## What do these tasks have in common?
+
+- Moderate complexity
+  - Several inputs coming together
+  - Several outputs need to be produced
+- May need to repeat/reproduce (recurring, for accountability)
+
+# "Can you forecast disease X for the next few weeks?"
+
+## A simple script
+
+```{r}
+#| eval: false
+#| echo: true
+library(readr); library(dplyr); library(ggplot2)
+
+# read data
+data <- read_data("data/case-counts.csv")
+
+# simulate
+sim <- make_forecast(data)
+
+# plot results
+plot_forecast(sim)
+```
+
+::: notes
+And this may be just fine for what you need to do!
+
+The point of this talk is not to convince you to always use a pipeline---the point is to maybe motivate you to add pipelines to your toolkit and use when they benefit you.
+
+For instance: when you complete the first request, and then your boss goes.
+:::
+
+# "Great! But what if..."
+
+::: notes
+There can be a great deal of uncertainty when forecasting, which we can try to manage by considering distinct scenarios.
+:::
+
+## A slightly-more-complicated script
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "7,11,15"
+library(readr); library(dplyr); library(ggplot2)
+
+# read data
+data <- read_data("data/case-counts.csv")
+
+# specify parameters
+for(scenario in c("A", "B", "C")){
+  # simulate
+  sim <- make_forecast(
+    data, 
+    scenario = scenario
+  )
+  # plot results
+  plot_forecast(sim)
+}
+```
+
+::: notes
+Maybe each scenario takes 90 minutes to run, so...
+:::
+
+------------------------------------------------------------------------
+
+## Parallelization to the rescue?
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "2,8"
+library(readr); library(dplyr); library(ggplot2)
+library(doParallel); cl <- makeCluster(4); registerDoParallel(cl)
+
+# read data
+data <- read_data("data/case-counts.csv")
+
+# specify parameters
+foreach(scenario = c("A", "B", "C")) %dopar% {
+  # simulate
+  sim <- make_forecast(
+    data, 
+    scenario = scenario
+  )
+  # plot results
+  plot_forecast(sim)
+}
+```
+
+# `source("forecast.R")`
+
+- Scripts are reproducible...
+  - ...but we sometimes want to use them interactively
+- What if...
+  - my parameters changed for only one scenario?
+  - I'm running into errors for the last scenario and need to [debug](https://youtu.be/BkEWV4gjZjI?si=qz4XLPK9vcpJV6vI)?
+  - I step away for a meeting and forget which scenario results are up-to-date?
+
+::: notes
+Yes, I could edit this script to isolate some scenarios, or write a troubleshooting script to debug, or check the date modified on output files in Finder/Windows Explorer... but
+:::
+
+## That's a lot to manage!
+
+![](figs/infomercial.gif)
+
+# The problem {background-color="#5E78EB"}
+
+## My analysis code is mixed up with my "management" code.
+
+. . .
+
+```{r}
+#| eval: false
+#| echo: true
+sim <- make_forecast(data)
+```
+
+## My analysis code is mixed up with my "management" code.
+
+```{r}
+#| eval: false
+#| echo: true
+(
+  sim <-
+  make_forecast(data)
+)
+```
+
+## My analysis code is mixed up with my "management" code.
+
+```{r}
+#| eval: false
+#| echo: true
+(
+  sim <- # management code
+  make_forecast(data) # analysis code
+)
+```
+
+. . .
+
+Other management code: 
+
+- `for(scenario in c("A", "B", "C")){...}`
+- `saveRDS(sim)`
+
+# The solution {background-color="#5E78EB"}
+
+## Outsource your **management code** to `{targets}` by writing a **pipeline**.
+
+# What is a pipeline?
+
+. . .
+
+A **pipeline** is a layer on top of your analysis code that encodes the _recipe_ for a sequence of generated objects, called "**targets**", and how these targets depend on each other. 
+
+. . .
+
+```{r pipeline}
+#| echo: false
+
+# reset the plotting code (in case of previous run)
+file.conn <- file("R/plot_forecast.R")
+writeLines(c(
+  "plot_forecast <- function(sim){",
+  "(ggplot(sim,",
+  "aes(x = date, y = count))",
+  "+ geom_smooth()",
+  "+ geom_point()",
+  "+ theme_bw(base_size = 20)",
+  ")}"
+  ), file.conn
+)
+close(file.conn)
+
+tar_script({
+  library(targets)
+  source("R/read_data.R"); source("R/make_forecast.R"); source("R/plot_forecast.R")
+tar_option_set(packages = c("readr", "dplyr", "ggplot2", "lubridate"))
+
+# pipeline
+list(
+  # read data
+  tar_target(
+    data,
+    read_data("data/case-counts.csv")
+  ),
+  # simulate
+  tar_target(
+    sim,
+    make_forecast(data)
+  ),
+  # plot results
+  tar_target(
+    plot,
+    plot_forecast(sim)
+  )
+)
+}, ask = FALSE)
+```
+
+```{r}
+suppressWarnings(tar_visnetwork(T))
+```
+
+---
+
+**`{targets}`** is an R package that you can use to write, manage, and execute pipelines.
+
+## Show & tell
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|6-7"
+library(readr); library(dplyr); library(ggplot2)
+
+# read data
+data <- read_data("data/case-counts.csv")
+
+# simulate
+sim <- make_forecast(data)
+
+# plot results
+plot_forecast(sim)
+```
+
+## Show & tell
+
+### Before
+
+```{r}
+#| eval: false
+#| echo: true
+
+# simulate
+sim <- make_forecast(data)
+```
+
+### After
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|3-4|5-6|2,7"
+
+# as a target
+tar_target(
+  # name of the target
+  sim,
+  # recipe for the target
+  make_forecast(data)
+)
+```
+
+::: notes
+You can't just define targets anywhere... you define them in a pipeline file, which you can easily create as follows...
+:::
+
+## Make a `_targets.R` file
+
+```{r}
+#| eval: false
+#| echo: true
+library(targets)
+use_targets()
+```
+
+## From script to pipeline
+
+```{r}
+#| eval: false
+#| echo: true
+#| code-line-numbers: "|1-3|5-22|7-11|12-16|17-21"
+library(targets)
+source("R/make_forecast.R"); source("R/plot_forecast.R")
+tar_option_set(packages = c("readr", "dplyr", "ggplot2", "lubridate"))
+
+# pipeline
+list(
+  # read data
+  tar_target(
+    data,
+    read_data("data/case-counts.csv")
+  ),
+  # simulate
+  tar_target(
+    sim,
+    make_forecast(data)
+  ),
+  # plot results
+  tar_target(
+    plot,
+    plot_forecast(sim)
+  )
+)
+```
+
+::: notes
+Yes, it's a new format to get used to, yes, it's more verbose, but it took no time to write up and...
+:::
+
+# The free lunch {background-color="#5E78EB"}
+
+## Easy to make things
+
+```{r}
+#| echo: true
+tar_make(plot)
+```
+
+## Easy to read things
+```{r}
+#| echo: true
+#| fig-height: 5
+#| fig-align: center
+tar_read(plot)
+```
+
+. . .
+
+```{r}
+#| echo: true
+#| eval: false
+tar_load(plot)
+```
+
+## Easy to visualize the overall process
+
+```{r}
+suppressWarnings(tar_visnetwork())
+```
+
+## Only make what you need
+
+:::: {.columns}
+::: {.column width="50%"}
+Before
+```{r}
+#| echo: true
+#| eval: false
+plot_forecast <- function(sim){
+(ggplot(sim, aes(x = date, y = count))
+  + geom_smooth()
+  + geom_point()
+  + theme_bw(base_size = 20)
+)}
+```
+:::
+::: {.column width="50%"}
+After
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "4"
+plot_forecast <- function(sim){
+(ggplot(sim, aes(x = date, y = count))
+  + geom_smooth()
+  + geom_point(color = "red")
+  + theme_bw(base_size = 20)
+)}
+```
+:::
+::::
+
+. . .
+
+```{r}
+#| echo: false
+
+# update plot fun for demo
+file.conn <- file("R/plot_forecast.R")
+writeLines(c(
+  "plot_forecast <- function(sim){",
+  "(ggplot(sim,",
+  "aes(x = date, y = count))",
+  "+ geom_smooth()",
+  "+ geom_point(color = 'red')",
+  "+ theme_bw(base_size = 20)",
+  ")}"
+  ), file.conn
+)
+close(file.conn)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 3
+suppressWarnings(tar_visnetwork())
+```
+
+. . .
+
+```{r}
+#| echo: true
+suppressWarnings(tar_make())
+```
+
+## Only make what you need
+
+```{r}
+#| echo: true
+suppressWarnings(tar_visnetwork())
+```
+
+## Easy to scale
+
+**Distributed computing**: parallelize easily with [`crew`](https://wlandau.github.io/crew/) 
+
+. . .
+
+```{r}
+#| echo: true
+#| eval: false
+
+# _targets.R
+tar_option_set(
+  controller = 
+    crew::crew_controller_local(
+      workers = 2
+    )
+)
+```
+
+. . . 
+
+<br>
+To run:
+
+```{r}
+#| echo: true
+#| eval: false
+tar_make()
+```
+
+## Easy to scale
+
+**Branching**: easily repeat sections of the pipeline[^1]
+
+. . . 
+
+:::: {.columns}
+
+::: {.column width="45%"}
+setup
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|8"
+tar_target(
+  scenario,
+  c("A", "B", "C")
+)
+tar_target(
+  sim,
+  make_forecast(data, scenario),
+  pattern = map(scenario)
+)
+```
+:::
+
+::: {.column width="55%"}
+payoff
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|13-14"
+# plot from combined results
+# data frame (e.g., facetted
+# by parameter set)
+tar_target( 
+  combined_plot,
+  plot_forecast(sim)
+)
+# creating a list of plots, 
+# one per parameter set
+tar_target(
+  single_plot,
+  plot_forecast(sim),
+  pattern = map(sim),
+  iteration = "list"
+)
+```
+:::
+
+::::
+
+[^1]: Detailed branching examples: <br> [https://books.ropensci.org/targets/dynamic.html](https://books.ropensci.org/targets/dynamic.html) 
+
+::: notes
+I think this is one of the most powerful features of targets, but it's also the most involved to explain.
+
+Of course you could code some iteration over a set of parameters within `run_experiment()`, but then you are not fully leveraging the power of `{targets}` to manage your analysis!
+
+Mapping like this enables you to leverage `{crew}` for faster computation. It also allows you to easily access your results (_e.g._ for plotting) individually or aggregated
+:::
+
+# This is not a `{targets}` tutorial {background-color="#5E78EB"}
+
+## These are targets tutorials
+
+- [`{targets}` walkthrough](https://books.ropensci.org/targets/walkthrough.html)
+- [`{targets}` tutorial](https://github.com/wlandau/targets-tutorial)
+- [Three short stories about targets](https://blog.djnavarro.net/posts/2025-01-08_using-targets/)
+- [carpentries incubator course](https://carpentries-incubator.github.io/targets-workshop/) (in progress!)
+- Take a working script and convert it to a pipeline
+  - [`{targets}` manual](https://books.ropensci.org/targets/)
+
+::: notes
+I would need more than an hour to do are really good tutorial.
+
+Like most software tools, `{targets}` is best learned hands-on, e.g., trying to convert an existing script or set of scripts.
+
+The value I'm trying to add here is to give you a way to think about targets/pipelining and to help you...
+:::
+
+# Learn from my mistakes {background-color="#5E78EB"}
+
+# Design tips
+
+## Sketch out a basic version of your pipeline {.smaller}
+
+:::: {.columns}
+::: {.column width="40%"}
+![](figs/sketch.png)
+:::
+
+::: {.column width="60%"}
+- Start small and **iterate**
+- Right-size your targets
+  -   **Larger** targets = **bigger speed-ups** when skipped
+  -   **Smaller** targets = **more control** over what is skipped and what isn't
+:::
+::::
+
+## Not every object has to be a target!
+
+- Will I want to **update** the contents of this target?
+- Might this target get updated **independently** of other targets or can some be bundled?
+- Is this just an intermediate object or something I'll want to **look at** down the line?
+
+## Create thoughtful and systematic target names
+
+- `{targets}` supports `{tidyselect}` syntax!
+- When naming targets, think about **usage**
+
+. . .
+```{r}
+#| echo: true
+#| eval: false 
+tar_target(
+  plot_results,
+  make_plot(results)
+)
+tar_target(
+  plot_diagnostics,
+  make_plot(diagnostics)
+)
+```
+
+. . .
+
+<br>
+
+```{r}
+#| echo: true
+#| eval: false
+tar_make(starts_with("plot"))
+```
+
+## Be explicit about your dependencies
+
+. . .
+
+Don't do this!
+
+```{r}
+#| eval: false
+#| echo: true
+
+tar_target(
+  data,
+  read_data("data/case-counts.csv")
+)
+```
+
+. . .
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+Do this
+
+```{r}
+#| eval: false
+#| echo: true
+
+tar_target(
+  data_file,
+  "data/case-counts.csv",
+  format = "file"
+) # track the file!!!
+tar_target(
+  data,
+  read_data(data_file)
+)
+```
+
+:::
+
+::: {.column width="50%"}
+or this
+```{r}
+#| eval: false
+#| echo: true
+tarchetypes::tar_file(
+  data_file,
+  "data/case-counts.csv"
+)
+tar_target(
+  data,
+  read_data(data_file)
+)
+```
+:::
+
+::::
+
+## Use functions {.nonincremental .smaller}
+
+> Functions allow you to automate common tasks in a more powerful and general way than copy-and-pasting. Writing a function has four big advantages over using copy-and-paste:
+>
+> 1. You can give a function an evocative name that makes your code easier to understand.
+> 1. As requirements change, you only need to update code in one place, instead of many.
+> 1. You eliminate the chance of making incidental mistakes when you copy and paste (i.e. updating a variable name in one place, but not in another).
+> 1. It makes it easier to reuse work from project-to-project, increasing your productivity over time.
+
+_[R for Data Science (2e)](https://r4ds.hadley.nz/functions.html)_
+
+# Workflow tips
+
+## Don't be afraid to crash the pipeline
+
+```{r}
+#| eval: false
+#| echo: true
+tar_make(sim)
+```
+
+. . .
+
+```
+✔ skip target data
+▶ start target sim
+✖ error target sim
+▶ end pipeline [0.278 seconds]
+Error:
+! Error running targets::tar_make()
+  Error messages: targets::tar_meta(fields = error, complete_only = TRUE)
+  Debugging guide: https://books.ropensci.org/targets/debugging.html
+  How to ask for help: https://books.ropensci.org/targets/help.html
+  Last error: object 'x' not found
+```
+
+## Don't be afraid to crash the pipeline {.nonincremental}
+
+Don't do this!
+
+```{r}
+#| eval: false
+#| echo: true
+
+source("R/make_forecast.R")
+debug(make_forecast)
+tar_load(data)
+make_forecast(data)
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+
+Do this
+
+```{r}
+#| eval: false
+#| echo: true
+# _targets.R
+tar_options_set(
+  workspace_on_error = TRUE
+)
+```
+
+```{r}
+#| eval: false
+#| echo: true
+# load what you need to recreate
+# error in an interactive session
+tar_workspace(sim)
+debug(make_forecast) 
+  # or insert browser()
+make_forecast(data)
+```
+
+:::
+
+::: {.column width="50%"}
+and/or
+
+```{r}
+#| eval: false
+#| echo: true
+# inspect the error traceback
+# in more detail
+tar_traceback(sim) # get error traceback
+```
+(maybe restart your R session?)
+:::
+::::
+
+## Not every idea has to immediately go into your pipeline
+
+- Keep two scratch folders
+  - `dev` for `.R` files
+  - `notes` for `.Rmd` files
+- Use `tar_load()` and `tar_read()` in development
+- Encode in your pipeline if the analysis is a keeper
+  - Want to reproduce regularly
+
+## Scope your pipelines (projects)
+
+- Pipelines (projects) can quickly grow out of control
+- Keep your code focused
+- Maintain a scope statement in your project README file
+
+. . .
+
+![](figs/scope.png)
+
+. . .
+
+- Out of scope? New project!
+
+# Final thoughts {background-color="#5E78EB"}
+
+## There is a fundamental tension between **reproducibility** and **interactivity**
+
+- Both have their place within the same project
+- Can be hard to move between these two modes
+- `{targets}` makes this move easier for analysis projects
+- Tradeoff: you need to speak `{targets}`
+
+# "Should every project be a `{targets}` pipeline?"
+
+# No! {background-color="#5E78EB"}
+
+## Consider **maintainability**
+- How maintainable do you need this project to be? 
+- Is it a quick and dirty task or something you may want to return to in a few weeks/months? 
+- Will you need to pass this project off to someone?
+
+## Consider **modularity** 
+- Will I be able to make my code modular in a meaningful way?
+- Will I be performing replicates of an experiment or repeating experiments with different inputs?
+
+## Consider **complexity**
+- Will my analysis have many different inter-dependent bits?
+- Will I need to be careful about the order of execution for various bits?
+
+::: notes
+If yes to (m)any, consider a pipeline!
+
+You may not know the answers to the above questions when you start, and your answers may change. The good news is you don't have to start with a pipeline, you can transition to one. Easier if you...
+:::
+
+## Set yourself up for success
+
+- Write functions!!!
+- Adopt file structure compatible with `{targets}` pipelines (and R packages)
+  - Define functions in `R/`
+- Document your functions with [`{roxygen2}`](https://roxygen2.r-lib.org) (once they're stable)
+- Consider using other reproducibility tools
+  - [`{renv}`](https://rstudio.github.io/renv/) to manage a project-specific package library
+  - [`{config}`](https://rstudio.github.io/config/) to manage the context within which you are deploying your code
+
+::: notes
+I generally work as if I'm going to pipeline and/or package down the line. Lowers the barrier for entry if I do want to work, and doesn't really take me much more time.
+:::
+    
+# Thank you! {background-color="#5E78EB"}
+
+[https://papsti.github.io/talks/2025-01-22_targets.html](https://papsti.github.io/talks/2025-01-22_targets.html)
