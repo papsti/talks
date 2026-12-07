@@ -1,8 +1,13 @@
 library(targets)
 library(targets)
-source("R/read_data.R")
-source("R/make_forecast.R")
-source("R/plot_forecast.R")
-tar_option_set(packages = c("readr", "dplyr", "ggplot2", "lubridate"))
-list(tar_target(data, read_data("data/case-counts.csv")), tar_target(sim, 
-    make_forecast(data)), tar_target(plot, plot_forecast(sim)))
+grow_population <- function(n0, r) {
+    t <- seq(0, 10)
+    n0 * exp(r * t)
+}
+list(tar_target(params_file, "data/parameters1.csv", format = "file"), 
+    tar_target(params, read.csv(params_file)), tar_target(sim, 
+        grow_population(n0 = as.numeric(params[1, "n0"]), r = as.numeric(params[1, 
+            "r"]))), tar_target(sim_csv, {
+        out <- write.csv(sim, "results/simulation1.csv", row.names = FALSE)
+        out
+    }))
