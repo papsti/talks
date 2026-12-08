@@ -198,7 +198,7 @@ sim.to_csv(
 :::
 ::::
 
-:::notes
+::: notes
 ...but what if you have 100 parameter sets to investigate?
 :::
 
@@ -422,14 +422,9 @@ You may have been bending over backwards to manually manage your code, but...
 
 # Alternative solution: pipeline your analyses
 
-::: incremental
+::: {.incremental style="font-size: 0.75em;"}
 - A **pipeline** is a layer on top of your analysis code that encodes the _recipe_ for a sequence of generated objects: how different bits of code and data interact with and **depend on** each other to produce outputs.
 - Objects (inputs, intermediates, and outputs) are called "**targets**". 
-:::
-
-# Alternative solution: pipeline your analyses
-
-::: incremental
 - Pipelines separate the analysis code from the analysis *management* code, and orchestrate the running of your analyses.
 - Pipelines have additional features to help **automate** the management of your code.
 :::
@@ -451,7 +446,7 @@ To make this more concrete, let's go back to our example...
 grow_population(n0, r)
 ``` 
 :::
-::: {.column width="57%"}
+::: {.column style="width: 57%; font-size: 0.75em;"}
 **Management code**
 ```{.python code-line-numbers="1,4|1,2,4|1,4-8|1,4"}
 # assigning value to in-memory objects
@@ -486,43 +481,14 @@ done
 :::
 
 ::: notes
-Here I've split out what I would consider the analysis code (animate), and then bits I think of as management code:
-- assigning outputs to in-memory objects
-- saving objects to file
-- looping over values
-- calling scripts to perform a task
+- Here I've split out what I would consider the analysis code
+- and then bits I think of as management code:
+  - assigning outputs to in-memory objects
+  - saving objects to file
+  - looping over values
+  - calling scripts to perform a task
 
-And there's nothing wrong with doing the above! Sometimes it's good enough. But equally, in some cases, there are good...
-:::
-
-## Reasons to build pipelines
-
-<br>
-
-| Challenge | Relevant pipeline feature |
-|---|---|
-| Small, simple workflow that grew in complexity | Automated orchestration for easier scaling |
-| Some files depend on others <small>(`simulation5.csv` depends on `parameters5.csv` and `simulate-model.py`)</small> | Dependencies are explicitly enumerated (documented) and managed |
-| Some steps can take a long time to run | Caching |
-
-::: notes
-So let's revisit some aspects of our example, and see how pipelines can help.
-:::
-
-## Reasons to build pipelines
-
-<br>
-
-| Challenge | Relevant pipeline feature |
-|---|---|
-| There can be a need to re-run some steps and not others | "As-needed" re-runs |
-| There is no easy way to tell which outputs are "up-to-date" and which aren't | Tracked explicitly |
-
-<br>
-<br>
-
-::: fragment
-...and much more!
+And there's nothing wrong with doing the above! Sometimes it's good enough. But equally, in some cases, there are good reasons to build a pipeline.
 :::
 
 # There are a _lot_ of pipeline tools {background-color="#7A003C"}
@@ -783,6 +749,7 @@ list(
 ```{r}
 #| label: make-sim
 #| echo: true
+#| output-location: fragment
 tar_make(sim)
 ```
 :::
@@ -807,6 +774,7 @@ tar_make(sim)
 ```{r}
 #| label: read-sim
 #| echo: true
+#| output-location: fragment
 tar_read(sim)
 ```
 
@@ -821,22 +789,33 @@ tar_read(sim)
 #| label: visnetwork
 #| warning: false
 #| echo: true
+#| output-location: fragment
 tar_visnetwork()
 ```
 
 ::: notes
 Can see all target names, what each targets dependencies are (objects vs functions), and what is and isn't up-to-date.
 
-Since it's tracking what is and isn't up-to-date for you, it won't remake targets that are up-to-date when requested.
+Since it's tracking what is and isn't up-to-date for you, it won't remake targets that are up-to-date when requested. 
 :::
 
 ## Only make what you need
 
 ```{r}
+#| label: visnetwork2
+#| warning: false
+#| echo: true
+tar_visnetwork()
+```
+
+::: fragment
+```{r}
 #| label: make-sim-with-skips
 #| echo: true
+#| output-location: fragment
 tar_make(sim)
 ```
+:::
 
 ::: notes
 So for instance, if we try `tar_make(sim)` again, nothing is done since everything is up-to-date.
@@ -848,6 +827,7 @@ So for instance, if we try `tar_make(sim)` again, nothing is done since everythi
 #| label: update-params
 #| echo: true
 #| code-line-numbers: "1-2|"
+#| output-location: fragment
 # update parameter file
 p <- read.csv("data/parameters1.csv"); p[1, c("n0", "r")] <- c(500, 0.05); write.csv(p, "data/parameters1.csv", row.names = FALSE)
 
@@ -863,6 +843,7 @@ tar_visnetwork()
 ## Only make what you need
 
 ```{r}
+#| label: make-sim2
 #| echo: true
 tar_make(sim)
 ```
@@ -888,7 +869,7 @@ grow_population <- function(n0, r){
 list(
   tarchetypes::tar_files(
     params_file,
-    list.files("data/")
+    list.files("data/", full.names = TRUE)
   ),
   tar_target(
     params,
@@ -906,10 +887,11 @@ list(
 )})
 ```
 
-:::: columns
-:::{.column width="50%"}
+:::: {.columns}
+
+::: {.column width="50%"}
 :::{.code-wrap style="font-size: 0.75em;"}
-```{.r code-line-numbers="|2-5|6-16"}
+```{.r}
 list(
   tar_target(
     params_file,
@@ -930,9 +912,10 @@ list(
 ```
 :::
 :::
-:::{.column width="50%"}
+
+::: {.column width="50%"}
 :::{.code-wrap style="font-size: 0.75em;"}
-```{.r code-line-numbers="|2-5|9,17"}
+```{.r}
 list(
   tar_files(
     params_file,
@@ -958,8 +941,8 @@ list(
 ::::
 
 ::: notes
-- This is my pipeline for one specific parameter file, but you'll remember I wanted to iterate over 100 parameter files...
-- Here's a version of the pipeline that does exactly that:
+- To the left is my pipeline for one specific parameter file, but you'll remember I wanted to iterate over 100 parameter files...
+- To the right is a version of the pipeline that does exactly that:
   - We replace the file reading step with a target that will branch over a series of files, specifically those in `data/`
   - For the downstream targets, we set up branching patterns. 
   - The first one tells `targets` to branch over the parameter files to read them in as `params` objects, and the second then branches the simulation process over the `params` objects.
@@ -976,7 +959,9 @@ tar_visnetwork()
 ```
 
 ::: notes
-The graph is simlar to before, but now we have squares for patterns.
+The graph is simlar to before, but now we have squares representing patterns.
+
+You might notice there are now two targets representing the parameter files, even though we only defined one in our pipeline list. This is a subtlety from using `tar_files()`, an archetype to branch over files such that downstream branching is handled appropriately (_e.g._, only re-run the simulation for one parameter set if the associate parameter file has changed, as opposed to re-running all parameter files).
 :::
 
 ---
@@ -989,9 +974,9 @@ tar_make(sim)
 ```
 
 ::: notes
-- When this branched version of this pipeline is run, there is added information for branched targets.
+- When this branched version of this pipeline is run, there is added information in the output for branched targets, namely the number of branches in a pattern.
 - While I won't go into it here, it's very easy to deploy such a branched pipeline in a distributed (parallel) way, either on your own system (via parallelization) or on a server.
-  - Bonus: the structure of the pipeline doesn't change (list of targets), just the pipeline settings (not shown in the slides), but that makes it very easy to toggle back and forth between run modes as needed. Might not be as smooth if you're parallelizing your code yourself.
+  - Bonus: the structure of the pipeline doesn't change (list of targets), just the pipeline settings (not shown in the slides), but that makes it very easy to toggle back and forth between run modes as needed. Might not be as smooth to go back and forth if you're parallelizing your code yourself!
 :::
 
 # Goal {background-color="#7A003C"}
@@ -1021,25 +1006,38 @@ Pick one that suits you and try it out!
 
 # No! {background-color="#7A003C"}
 
-## Consider **maintainability**
+---
 
-::: incremental
+Consider 
+
+::: {.columns}
+
+::: {.column width="33%"}
+**maintainability**
+
+::: {.incremental style="font-size: 0.9em;"}
 - Do I need to maintain this project for future use? 
 - Will I need to pass this project off to someone else?
 :::
+:::
 
-## Consider **modularity** 
+::: {.column width="33%"}
+**modularity** 
 
-::: incremental
+::: {.incremental style="font-size: 0.9em;"}
 - Will I be able to make my code modular in a meaningful way?
 - Will I be performing replicates of an experiment or repeating experiments with different inputs?
 :::
+:::
 
-## Consider **complexity**
+::: {.column width="33%"}
+**complexity**
 
-::: incremental
+::: {.incremental style="font-size: 0.9em;"}
 - Will my analysis have many different interdependent bits?
 - Will I need to be careful about the order of execution for various bits?
+:::
+:::
 :::
 
 ::: notes
@@ -1048,15 +1046,51 @@ If yes to (m)any, consider a pipeline!
 You may not know the answers to the above questions when you start, and your answers may change. The good news is you don't have to start with a pipeline, you can always transition to one (maybe even with the help of AI).
 :::
 
+## Reasons to build pipelines
+
+<br>
+
+::: incremental
+| Challenge | Relevant pipeline feature |
+|---|---|
+| Small, simple workflow that grew in complexity | Automated orchestration for code management and easier scaling |
+| Some files depend on others <small>(`simulation5.csv` depends on `parameters5.csv` and `simulate-model.py`)</small> | Dependencies are explicitly enumerated (documented) and managed |
+| Some steps can take a long time to run | Caching |
+:::
+
+::: notes
+So if I haven't convinced you that pipelines are worth having in your toolkit, let's revisit the challenges associated with our original example, and see how pipelines can help.
+:::
+
+## Reasons to build pipelines
+
+<br>
+
+| Challenge | Relevant pipeline feature |
+|---|---|
+| There can be a need to re-run some steps and not others | "As-needed" re-runs |
+| There is no easy way to tell which outputs are "up-to-date" and which aren't | Currency is tracked explicitly |
+
+<br>
+<br>
+
+::: fragment
+...and much more!
+:::
+
 # Thank you! {background-color="#7A003C"}
 
 [https://papsti.github.io/talks/2026-12-09_pipelines.html](https://papsti.github.io/talks/2026-12-09_pipelines.html)
-- Press "S" read with speaker notes
-- [Source code](https://github.com/papsti/talks/tree/main/2026-12-09_pipelines) also available
 
+<small>Press "S" to view with speaker notes. [Source code](https://github.com/papsti/talks/tree/main/2026-12-09_pipelines) also available.</small>
+<br>
+<br>
+**Questions?**
+<br>
+<br>
+<br>
+<br>
 <small>Thoughts and errors my own; AI used for brainstorming ideas and to generate tricky Quarto/CSS syntax and some code examples.</small>
-
-Questions?
 
 ```{r}
 #| label: revert-params

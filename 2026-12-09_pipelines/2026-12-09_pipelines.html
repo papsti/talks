@@ -6860,21 +6860,17 @@ display:block!important;
 }</style></aside>
 </section>
 
+<section>
 <section id="alternative-solution-pipeline-your-analyses" class="title-slide slide level1 center">
 <h1>Alternative solution: pipeline your analyses</h1>
+<div style="font-size: 0.75em;">
 <ul>
 <li class="fragment">A <strong>pipeline</strong> is a layer on top of your analysis code that encodes the <em>recipe</em> for a sequence of generated objects: how different bits of code and data interact with and <strong>depend on</strong> each other to produce outputs.</li>
 <li class="fragment">Objects (inputs, intermediates, and outputs) are called “<strong>targets</strong>”.</li>
-</ul>
-</section>
-
-<section>
-<section id="alternative-solution-pipeline-your-analyses-1" class="title-slide slide level1 center">
-<h1>Alternative solution: pipeline your analyses</h1>
-<ul>
 <li class="fragment">Pipelines separate the analysis code from the analysis <em>management</em> code, and orchestrate the running of your analyses.</li>
 <li class="fragment">Pipelines have additional features to help <strong>automate</strong> the management of your code.</li>
 </ul>
+</div>
 <aside class="notes">
 <ul>
 <li>Similar to how we did by splitting <code>simulate-model.py</code> and <code>run.sh</code></li>
@@ -6900,7 +6896,7 @@ display:block!important;
 <p><strong>Analysis code</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-code-line-numbers="1||1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href></a><span class="co"># simulation code</span></span>
 <span id="cb15-2"><a href></a>grow_population(n0, r)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column" style="width:57%;">
+</div><div class="column" style="width: 57%; font-size: 0.75em;">
 <p><strong>Management code</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-code-line-numbers="1,4|1,2,4|1,4-8|1,4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href></a><span class="co"># assigning value to in-memory objects</span></span>
 <span id="cb16-2"><a href></a>sim <span class="op">=</span> grow_population(n0, r)</span>
@@ -6929,8 +6925,17 @@ display:block!important;
 <span id="cb17-17"><a href></a><span class="st">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 <aside class="notes">
-<p>Here I’ve split out what I would consider the analysis code (animate), and then bits I think of as management code: - assigning outputs to in-memory objects - saving objects to file - looping over values - calling scripts to perform a task</p>
-<p>And there’s nothing wrong with doing the above! Sometimes it’s good enough. But equally, in some cases, there are good…</p>
+<ul>
+<li>Here I’ve split out what I would consider the analysis code</li>
+<li>and then bits I think of as management code:
+<ul>
+<li>assigning outputs to in-memory objects</li>
+<li>saving objects to file</li>
+<li>looping over values</li>
+<li>calling scripts to perform a task</li>
+</ul></li>
+</ul>
+<p>And there’s nothing wrong with doing the above! Sometimes it’s good enough. But equally, in some cases, there are good reasons to build a pipeline.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -6942,79 +6947,6 @@ width: 1px!important;
 overflow: hidden!important;
 display:block!important;
 }</style></aside>
-</section>
-<section id="reasons-to-build-pipelines" class="slide level2">
-<h2>Reasons to build pipelines</h2>
-<p><br></p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Challenge</th>
-<th>Relevant pipeline feature</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Small, simple workflow that grew in complexity</td>
-<td>Automated orchestration for easier scaling</td>
-</tr>
-<tr class="even">
-<td>Some files depend on others <small>(<code>simulation5.csv</code> depends on <code>parameters5.csv</code> and <code>simulate-model.py</code>)</small></td>
-<td>Dependencies are explicitly enumerated (documented) and managed</td>
-</tr>
-<tr class="odd">
-<td>Some steps can take a long time to run</td>
-<td>Caching</td>
-</tr>
-</tbody>
-</table>
-<aside class="notes">
-<p>So let’s revisit some aspects of our example, and see how pipelines can help.</p>
-<style type="text/css">
-span.MJX_Assistive_MathML {
-position:absolute!important;
-clip: rect(1px, 1px, 1px, 1px);
-padding: 1px 0 0 0!important;
-border: 0!important;
-height: 1px!important;
-width: 1px!important;
-overflow: hidden!important;
-display:block!important;
-}</style></aside>
-</section>
-<section id="reasons-to-build-pipelines-1" class="slide level2">
-<h2>Reasons to build pipelines</h2>
-<p><br></p>
-<table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Challenge</th>
-<th>Relevant pipeline feature</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>There can be a need to re-run some steps and not others</td>
-<td>“As-needed” re-runs</td>
-</tr>
-<tr class="even">
-<td>There is no easy way to tell which outputs are “up-to-date” and which aren’t</td>
-<td>Tracked explicitly</td>
-</tr>
-</tbody>
-</table>
-<p><br> <br></p>
-<div class="fragment">
-<p>…and much more!</p>
-</div>
 </section></section>
 <section>
 <section id="there-are-a-lot-of-pipeline-tools" class="title-slide slide level1 center" data-background-color="#7A003C">
@@ -7272,6 +7204,8 @@ display:block!important;
 <div class="fragment">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
 <div class="cell-output cell-output-stdout">
 <pre><code>+ params_file dispatched
 ✔ params_file completed [0ms, 21 B]
@@ -7279,7 +7213,7 @@ display:block!important;
 ✔ params completed [0ms, 137 B]
 + sim dispatched
 ✔ sim completed [0ms, 137 B]
-✔ ended pipeline [941ms, 3 completed, 0 skipped]</code></pre>
+✔ ended pipeline [640ms, 3 completed, 0 skipped]</code></pre>
 </div>
 </div>
 </div>
@@ -7317,6 +7251,8 @@ display:block!important;
 <h2>Simple to read things</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href></a><span class="fu">tar_read</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
 <div class="cell-output cell-output-stdout">
 <pre><code> [1] 1000.000 1010.050 1020.201 1030.455 1040.811 1051.271 1061.837 1072.508
  [9] 1083.287 1094.174 1105.171</code></pre>
@@ -7345,9 +7281,11 @@ display:block!important;
 <h2>Simple to visualize the entire workflow</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href></a><span class="fu">tar_visnetwork</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
 <div class="cell-output-display">
-<div class="visNetwork html-widget html-fill-item" id="htmlwidget-e21eb5f86c15f9c033b3" style="width:960px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-e21eb5f86c15f9c033b3">{"x":{"nodes":{"name":["grow_population","params","params_file","sim","sim_csv"],"type":["function","stem","stem","stem","stem"],"description":[null,null,null,null,null],"status":["uptodate","uptodate","uptodate","uptodate","outdated"],"seconds":[null,0,0,0,null],"bytes":[null,137,21,137,null],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","sim","sim_csv"],"color":["#354823","#354823","#354823","#354823","#78B7C5"],"id":["grow_population","params","params_file","sim","sim_csv"],"level":[1,2,1,3,4],"shape":["triangle","dot","dot","dot","dot"]},"edges":{"from":["params_file","grow_population","params","sim"],"to":["params","sim","sim","sim_csv"],"color":["#354823","#354823","#354823","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4"],"shape":["dot","dot","triangle","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
+<div class="visNetwork html-widget html-fill-item" id="htmlwidget-695b19ab558c0dcee9ba" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-695b19ab558c0dcee9ba">{"x":{"nodes":{"name":["grow_population","params","params_file","sim","sim_csv"],"type":["function","stem","stem","stem","stem"],"description":[null,null,null,null,null],"status":["uptodate","uptodate","uptodate","uptodate","outdated"],"seconds":[null,0,0,0,null],"bytes":[null,137,21,137,null],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","sim","sim_csv"],"color":["#354823","#354823","#354823","#354823","#78B7C5"],"id":["grow_population","params","params_file","sim","sim_csv"],"level":[1,2,1,3,4],"shape":["triangle","dot","dot","dot","dot"]},"edges":{"from":["params_file","grow_population","params","sim"],"to":["params","sim","sim","sim_csv"],"color":["#354823","#354823","#354823","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4"],"shape":["dot","dot","triangle","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <aside class="notes">
@@ -7368,9 +7306,20 @@ display:block!important;
 <section id="only-make-what-you-need" class="slide level2">
 <h2>Only make what you need</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href></a><span class="fu">tar_visnetwork</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="visNetwork html-widget html-fill-item" id="htmlwidget-2d3497e78d405f2047b4" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-2d3497e78d405f2047b4">{"x":{"nodes":{"name":["grow_population","params","params_file","sim","sim_csv"],"type":["function","stem","stem","stem","stem"],"description":[null,null,null,null,null],"status":["uptodate","uptodate","uptodate","uptodate","outdated"],"seconds":[null,0,0,0,null],"bytes":[null,137,21,137,null],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","sim","sim_csv"],"color":["#354823","#354823","#354823","#354823","#78B7C5"],"id":["grow_population","params","params_file","sim","sim_csv"],"level":[1,2,1,3,4],"shape":["triangle","dot","dot","dot","dot"]},"edges":{"from":["params_file","grow_population","params","sim"],"to":["params","sim","sim","sim_csv"],"color":["#354823","#354823","#354823","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4"],"shape":["dot","dot","triangle","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
 <div class="cell-output cell-output-stdout">
-<pre><code>✔ skipped pipeline [761ms, 3 skipped]</code></pre>
+<pre><code>✔ skipped pipeline [450ms, 3 skipped]</code></pre>
+</div>
 </div>
 </div>
 <aside class="notes">
@@ -7390,13 +7339,15 @@ display:block!important;
 <section id="only-make-what-you-need-1" class="slide level2">
 <h2>Only make what you need</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30" data-code-line-numbers="1-2|"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href></a><span class="co"># update parameter file</span></span>
-<span id="cb30-2"><a href></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/parameters1.csv&quot;</span>); p[<span class="dv">1</span>, <span class="fu">c</span>(<span class="st">&quot;n0&quot;</span>, <span class="st">&quot;r&quot;</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="fl">0.05</span>); <span class="fu">write.csv</span>(p, <span class="st">&quot;data/parameters1.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb30-3"><a href></a></span>
-<span id="cb30-4"><a href></a><span class="fu">tar_visnetwork</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31" data-code-line-numbers="1-2|"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href></a><span class="co"># update parameter file</span></span>
+<span id="cb31-2"><a href></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/parameters1.csv&quot;</span>); p[<span class="dv">1</span>, <span class="fu">c</span>(<span class="st">&quot;n0&quot;</span>, <span class="st">&quot;r&quot;</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="fl">0.05</span>); <span class="fu">write.csv</span>(p, <span class="st">&quot;data/parameters1.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb31-3"><a href></a></span>
+<span id="cb31-4"><a href></a><span class="fu">tar_visnetwork</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
 <div class="cell-output-display">
-<div class="visNetwork html-widget html-fill-item" id="htmlwidget-fa3bbb11aeeb42bff2ef" style="width:960px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-fa3bbb11aeeb42bff2ef">{"x":{"nodes":{"name":["grow_population","params","params_file","sim","sim_csv"],"type":["function","stem","stem","stem","stem"],"description":[null,null,null,null,null],"status":["uptodate","outdated","outdated","outdated","outdated"],"seconds":[null,0,0,0,null],"bytes":[null,137,21,137,null],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","sim","sim_csv"],"color":["#354823","#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"id":["grow_population","params","params_file","sim","sim_csv"],"level":[1,2,1,3,4],"shape":["triangle","dot","dot","dot","dot"]},"edges":{"from":["params_file","grow_population","params","sim"],"to":["params","sim","sim","sim_csv"],"color":["#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4"],"shape":["dot","dot","triangle","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
+<div class="visNetwork html-widget html-fill-item" id="htmlwidget-b3d8c873fa1e2818eb4f" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-b3d8c873fa1e2818eb4f">{"x":{"nodes":{"name":["grow_population","params","params_file","sim","sim_csv"],"type":["function","stem","stem","stem","stem"],"description":[null,null,null,null,null],"status":["uptodate","outdated","outdated","outdated","outdated"],"seconds":[null,0,0,0,null],"bytes":[null,137,21,137,null],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","sim","sim_csv"],"color":["#354823","#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"id":["grow_population","params","params_file","sim","sim_csv"],"level":[1,2,1,3,4],"shape":["triangle","dot","dot","dot","dot"]},"edges":{"from":["params_file","grow_population","params","sim"],"to":["params","sim","sim","sim_csv"],"color":["#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4"],"shape":["dot","dot","triangle","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <aside class="notes">
@@ -7420,15 +7371,15 @@ display:block!important;
 <section id="only-make-what-you-need-2" class="slide level2">
 <h2>Only make what you need</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>+ params_file dispatched
-✔ params_file completed [0ms, 20 B]
+✔ params_file completed [20ms, 20 B]
 + params dispatched
 ✔ params completed [0ms, 135 B]
 + sim dispatched
 ✔ sim completed [0ms, 135 B]
-✔ ended pipeline [7s, 3 completed, 0 skipped]</code></pre>
+✔ ended pipeline [5.9s, 3 completed, 0 skipped]</code></pre>
 </div>
 </div>
 <aside class="notes">
@@ -7452,55 +7403,55 @@ display:block!important;
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="code-wrap" style="font-size: 0.75em;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-code-line-numbers="||2-5|6-16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href></a><span class="fu">list</span>(</span>
-<span id="cb33-2"><a href></a>  <span class="fu">tar_target</span>(</span>
-<span id="cb33-3"><a href></a>    params_file,</span>
-<span id="cb33-4"><a href></a>    <span class="st">&quot;data/parameters1.csv&quot;</span>, <span class="at">format =</span> <span class="st">&quot;file&quot;</span></span>
-<span id="cb33-5"><a href></a>  ),</span>
-<span id="cb33-6"><a href></a>  <span class="fu">tar_target</span>(</span>
-<span id="cb33-7"><a href></a>    params,</span>
-<span id="cb33-8"><a href></a>    <span class="fu">read.csv</span>(params_file)</span>
-<span id="cb33-9"><a href></a>  ),</span>
-<span id="cb33-10"><a href></a>  <span class="fu">tar_target</span>(</span>
-<span id="cb33-11"><a href></a>    sim,</span>
-<span id="cb33-12"><a href></a>    <span class="fu">grow_population</span>(</span>
-<span id="cb33-13"><a href></a>      <span class="at">n0 =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;n0&quot;</span>]),</span>
-<span id="cb33-14"><a href></a>      <span class="at">r =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;r&quot;</span>])</span>
-<span id="cb33-15"><a href></a>    )</span>
-<span id="cb33-16"><a href></a>  )</span>
-<span id="cb33-17"><a href></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="fragment">
-<div class="code-wrap" style="font-size: 0.75em;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-code-line-numbers="|2-5|9,17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href></a><span class="fu">list</span>(</span>
-<span id="cb34-2"><a href></a>  <span class="fu">tar_files</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href></a><span class="fu">list</span>(</span>
+<span id="cb34-2"><a href></a>  <span class="fu">tar_target</span>(</span>
 <span id="cb34-3"><a href></a>    params_file,</span>
-<span id="cb34-4"><a href></a>    <span class="fu">list.files</span>(<span class="st">&quot;data/&quot;</span>)</span>
+<span id="cb34-4"><a href></a>    <span class="st">&quot;data/parameters1.csv&quot;</span>, <span class="at">format =</span> <span class="st">&quot;file&quot;</span></span>
 <span id="cb34-5"><a href></a>  ),</span>
 <span id="cb34-6"><a href></a>  <span class="fu">tar_target</span>(</span>
 <span id="cb34-7"><a href></a>    params,</span>
-<span id="cb34-8"><a href></a>    <span class="fu">read.csv</span>(params_file),</span>
-<span id="cb34-9"><a href></a>    <span class="at">pattern =</span> <span class="fu">map</span>(params_file)</span>
-<span id="cb34-10"><a href></a>  ),</span>
-<span id="cb34-11"><a href></a>  <span class="fu">tar_target</span>(</span>
-<span id="cb34-12"><a href></a>    sim,</span>
-<span id="cb34-13"><a href></a>    <span class="fu">grow_population</span>(</span>
-<span id="cb34-14"><a href></a>      <span class="at">n0 =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;n0&quot;</span>]),</span>
-<span id="cb34-15"><a href></a>      <span class="at">r =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;r&quot;</span>])</span>
-<span id="cb34-16"><a href></a>    ),</span>
-<span id="cb34-17"><a href></a>    <span class="at">pattern =</span> <span class="fu">map</span>(params)</span>
-<span id="cb34-18"><a href></a>  )</span>
-<span id="cb34-19"><a href></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb34-8"><a href></a>    <span class="fu">read.csv</span>(params_file)</span>
+<span id="cb34-9"><a href></a>  ),</span>
+<span id="cb34-10"><a href></a>  <span class="fu">tar_target</span>(</span>
+<span id="cb34-11"><a href></a>    sim,</span>
+<span id="cb34-12"><a href></a>    <span class="fu">grow_population</span>(</span>
+<span id="cb34-13"><a href></a>      <span class="at">n0 =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;n0&quot;</span>]),</span>
+<span id="cb34-14"><a href></a>      <span class="at">r =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;r&quot;</span>])</span>
+<span id="cb34-15"><a href></a>    )</span>
+<span id="cb34-16"><a href></a>  )</span>
+<span id="cb34-17"><a href></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</div><div class="column" style="width:50%;">
+<div class="code-wrap" style="font-size: 0.75em;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href></a><span class="fu">list</span>(</span>
+<span id="cb35-2"><a href></a>  <span class="fu">tar_files</span>(</span>
+<span id="cb35-3"><a href></a>    params_file,</span>
+<span id="cb35-4"><a href></a>    <span class="fu">list.files</span>(<span class="st">&quot;data/&quot;</span>)</span>
+<span id="cb35-5"><a href></a>  ),</span>
+<span id="cb35-6"><a href></a>  <span class="fu">tar_target</span>(</span>
+<span id="cb35-7"><a href></a>    params,</span>
+<span id="cb35-8"><a href></a>    <span class="fu">read.csv</span>(params_file),</span>
+<span id="cb35-9"><a href></a>    <span class="at">pattern =</span> <span class="fu">map</span>(params_file)</span>
+<span id="cb35-10"><a href></a>  ),</span>
+<span id="cb35-11"><a href></a>  <span class="fu">tar_target</span>(</span>
+<span id="cb35-12"><a href></a>    sim,</span>
+<span id="cb35-13"><a href></a>    <span class="fu">grow_population</span>(</span>
+<span id="cb35-14"><a href></a>      <span class="at">n0 =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;n0&quot;</span>]),</span>
+<span id="cb35-15"><a href></a>      <span class="at">r =</span> <span class="fu">as.numeric</span>(params[<span class="dv">1</span>, <span class="st">&quot;r&quot;</span>])</span>
+<span id="cb35-16"><a href></a>    ),</span>
+<span id="cb35-17"><a href></a>    <span class="at">pattern =</span> <span class="fu">map</span>(params)</span>
+<span id="cb35-18"><a href></a>  )</span>
+<span id="cb35-19"><a href></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div></div>
 <aside class="notes">
 <ul>
-<li>This is my pipeline for one specific parameter file, but you’ll remember I wanted to iterate over 100 parameter files…</li>
-<li>Here’s a version of the pipeline that does exactly that:
+<li>To the left is my pipeline for one specific parameter file, but you’ll remember I wanted to iterate over 100 parameter files…</li>
+<li>To the right is a version of the pipeline that does exactly that:
 <ul>
-<li>The In the new version of the pipeline, we’re reading all files in the <code>data</code> subdirectory and then setting up branching patterns for the <code>params</code> and <code>sim</code> targets.</li>
+<li>We replace the file reading step with a target that will branch over a series of files, specifically those in <code>data/</code></li>
+<li>For the downstream targets, we set up branching patterns.</li>
+<li>The first one tells <code>targets</code> to branch over the parameter files to read them in as <code>params</code> objects, and the second then branches the simulation process over the <code>params</code> objects.</li>
 </ul></li>
 </ul>
 <p>Here’s what that looks like.</p>
@@ -7519,14 +7470,51 @@ display:block!important;
 <section class="slide level2">
 
 <div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href></a><span class="fu">tar_visnetwork</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div class="visNetwork html-widget html-fill-item" id="htmlwidget-80b96568f7a9fc6068d0" style="width:960px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-80b96568f7a9fc6068d0">{"x":{"nodes":{"name":["grow_population","params","params_file","params_file_files","sim"],"type":["function","pattern","pattern","stem","pattern"],"description":[null,null,null,null,null],"status":["uptodate","outdated","outdated","outdated","outdated"],"seconds":[null,0,0,null,0],"bytes":[null,135,20,null,135],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","params_file_files","sim"],"color":["#354823","#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"id":["grow_population","params","params_file","params_file_files","sim"],"level":[1,3,2,1,4],"shape":["triangle","square","square","dot","square"]},"edges":{"from":["params_file","params_file_files","grow_population","params"],"to":["params","params_file","sim","sim"],"color":["#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Dynamic\nbranches","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4","#899DA4"],"shape":["dot","dot","triangle","square","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
+<div class="visNetwork html-widget html-fill-item" id="htmlwidget-5892da089ea84bf9c3f1" style="width:960px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-5892da089ea84bf9c3f1">{"x":{"nodes":{"name":["grow_population","params","params_file","params_file_files","sim"],"type":["function","pattern","pattern","stem","pattern"],"description":[null,null,null,null,null],"status":["uptodate","outdated","outdated","outdated","outdated"],"seconds":[null,0,0.02,null,0],"bytes":[null,135,20,null,135],"branches":[null,null,null,null,null],"label":["grow_population","params","params_file","params_file_files","sim"],"color":["#354823","#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"id":["grow_population","params","params_file","params_file_files","sim"],"level":[1,3,2,1,4],"shape":["triangle","square","square","dot","square"]},"edges":{"from":["params_file","params_file_files","grow_population","params"],"to":["params","params_file","sim","sim"],"color":["#78B7C5","#78B7C5","#78B7C5","#78B7C5"],"arrows":["to","to","to","to"]},"nodesToDataframe":true,"edgesToDataframe":true,"options":{"width":"100%","height":"100%","nodes":{"shape":"dot","physics":false},"manipulation":{"enabled":false},"edges":{"smooth":{"type":"cubicBezier","forceDirection":"horizontal"}},"physics":{"stabilization":false},"interaction":{"zoomSpeed":1},"layout":{"hierarchical":{"enabled":true,"levelSeparation":150,"direction":"LR"}}},"groups":null,"width":null,"height":null,"idselection":{"enabled":false,"style":"width: 150px; height: 26px","useLabels":true,"main":"Select by id"},"byselection":{"enabled":false,"style":"width: 150px; height: 26px","multiple":false,"hideColor":"rgba(200,200,200,0.5)","highlight":false},"main":{"text":"","style":"font-family:Georgia, Times New Roman, Times, serif;font-weight:bold;font-size:20px;text-align:center;"},"submain":null,"footer":null,"background":"rgba(0, 0, 0, 0)","highlight":{"enabled":true,"hoverNearest":false,"degree":{"from":1,"to":1},"algorithm":"hierarchical","hideColor":"rgba(200,200,200,0.5)","labelOnly":true},"collapse":{"enabled":true,"fit":false,"resetHighlight":true,"clusterOptions":null,"keepCoord":true,"labelSuffix":"(cluster)"},"legend":{"width":0.2,"useGroups":false,"position":"right","ncol":1,"stepX":100,"stepY":100,"zoom":true,"nodes":{"label":["Up to date","Outdated","Function","Dynamic\nbranches","Regular\ntarget"],"color":["#354823","#78B7C5","#899DA4","#899DA4","#899DA4"],"shape":["dot","dot","triangle","square","dot"]},"nodesToDataframe":true},"tooltipStay":300,"tooltipStyle":"position: fixed;visibility:hidden;padding: 5px;white-space: nowrap;font-family: verdana;font-size:14px;font-color:#000000;background-color: #f5f4ed;-moz-border-radius: 3px;-webkit-border-radius: 3px;border-radius: 3px;border: 1px solid #808074;box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <aside class="notes">
-<p>While I won’t go into it here, it’s very easy to deploy this in a distributed (parallel) way, either on your own system or on a server.</p>
-<p>Bonus: the structure of the pipeline doesn’t change (list of targets), just the setup, so you can toggle back and forth between run modes as needed.</p>
+<p>The graph is simlar to before, but now we have squares representing patterns.</p>
+<p>You might notice there are now two targets representing the parameter files, even though we only defined one in our pipeline list. This is a subtlety from using <code>tar_files()</code>, an archetype to branch over files such that downstream branching is handled appropriately (<em>e.g.</em>, only re-run the simulation for one parameter set if the associate parameter file has changed, as opposed to re-running all parameter files).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href></a><span class="fu">tar_make</span>(sim)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>+ params_file_files dispatched
+✔ params_file_files completed [10ms, 78 B]
++ params_file declared [2 branches]
+✔ params_file completed [0ms, 34 B]
++ params declared [2 branches]
+✔ params completed [0ms, 270 B]
++ sim declared [2 branches]
+✔ sim completed [0ms, 272 B]
+✔ ended pipeline [5.9s, 7 completed, 0 skipped]</code></pre>
+</div>
+</div>
+<aside class="notes">
+<ul>
+<li>When this branched version of this pipeline is run, there is added information in the output for branched targets, namely the number of branches in a pattern.</li>
+<li>While I won’t go into it here, it’s very easy to deploy such a branched pipeline in a distributed (parallel) way, either on your own system (via parallelization) or on a server.
+<ul>
+<li>Bonus: the structure of the pipeline doesn’t change (list of targets), just the pipeline settings (not shown in the slides), but that makes it very easy to toggle back and forth between run modes as needed. Might not be as smooth to go back and forth if you’re parallelizing your code yourself!</li>
+</ul></li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -7546,9 +7534,12 @@ display:block!important;
 <p>If that’s <code>{targets}</code>, the <a href="https://books.ropensci.org/targets/">official manual</a> is an excellent resource.</p>
 </div>
 <aside class="notes">
-<p>Taking a step back…</p>
-<p>I truly think converting an existing project is the best way to start; you will know what the pain points are and you can read the docs to identify pipeline features that alleviate those pain points.</p>
-<p>But rememeber…</p>
+<ul>
+<li>Taking a step back…</li>
+<li>…</li>
+<li>I truly think converting an existing project is the best way to start; you will know what the pain points are and you can read the docs to identify pipeline features that alleviate those pain points.</li>
+<li>But rememeber…</li>
+</ul>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -7580,26 +7571,35 @@ display:block!important;
 <h1>No!</h1>
 
 </section>
-<section id="consider-maintainability" class="slide level2">
-<h2>Consider <strong>maintainability</strong></h2>
+<section class="slide level2">
+
+<p>Consider</p>
+<div class="columns">
+<div class="column" style="width:33%;">
+<p><strong>maintainability</strong></p>
+<div style="font-size: 0.9em;">
 <ul>
 <li class="fragment">Do I need to maintain this project for future use?</li>
 <li class="fragment">Will I need to pass this project off to someone else?</li>
 </ul>
-</section>
-<section id="consider-modularity" class="slide level2">
-<h2>Consider <strong>modularity</strong></h2>
+</div>
+</div><div class="column" style="width:33%;">
+<p><strong>modularity</strong></p>
+<div style="font-size: 0.9em;">
 <ul>
 <li class="fragment">Will I be able to make my code modular in a meaningful way?</li>
 <li class="fragment">Will I be performing replicates of an experiment or repeating experiments with different inputs?</li>
 </ul>
-</section>
-<section id="consider-complexity" class="slide level2">
-<h2>Consider <strong>complexity</strong></h2>
+</div>
+</div><div class="column" style="width:33%;">
+<p><strong>complexity</strong></p>
+<div style="font-size: 0.9em;">
 <ul>
 <li class="fragment">Will my analysis have many different interdependent bits?</li>
 <li class="fragment">Will I need to be careful about the order of execution for various bits?</li>
 </ul>
+</div>
+</div></div>
 <aside class="notes">
 <p>If yes to (m)any, consider a pipeline!</p>
 <p>You may not know the answers to the above questions when you start, and your answers may change. The good news is you don’t have to start with a pipeline, you can always transition to one (maybe even with the help of AI).</p>
@@ -7614,12 +7614,84 @@ width: 1px!important;
 overflow: hidden!important;
 display:block!important;
 }</style></aside>
+</section>
+<section id="reasons-to-build-pipelines" class="slide level2">
+<h2>Reasons to build pipelines</h2>
+<p><br></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Challenge</th>
+<th>Relevant pipeline feature</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Small, simple workflow that grew in complexity</td>
+<td>Automated orchestration for code management and easier scaling</td>
+</tr>
+<tr class="even">
+<td>Some files depend on others <small>(<code>simulation5.csv</code> depends on <code>parameters5.csv</code> and <code>simulate-model.py</code>)</small></td>
+<td>Dependencies are explicitly enumerated (documented) and managed</td>
+</tr>
+<tr class="odd">
+<td>Some steps can take a long time to run</td>
+<td>Caching</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>So if I haven’t convinced you that pipelines are worth having in your toolkit, let’s revisit the challenges associated with our original example, and see how pipelines can help.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section id="reasons-to-build-pipelines-1" class="slide level2">
+<h2>Reasons to build pipelines</h2>
+<p><br></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Challenge</th>
+<th>Relevant pipeline feature</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>There can be a need to re-run some steps and not others</td>
+<td>“As-needed” re-runs</td>
+</tr>
+<tr class="even">
+<td>There is no easy way to tell which outputs are “up-to-date” and which aren’t</td>
+<td>Currency is tracked explicitly</td>
+</tr>
+</tbody>
+</table>
+<p><br> <br></p>
+<div class="fragment">
+<p>…and much more!</p>
+</div>
 </section></section>
 <section id="thank-you" class="title-slide slide level1 center" data-background-color="#7A003C">
 <h1>Thank you!</h1>
 <p><a href="https://papsti.github.io/talks/2026-12-09_pipelines.html">https://papsti.github.io/talks/2026-12-09_pipelines.html</a></p>
-<p><small>Thoughts and errors my own; AI used for brainstorming ideas and to generate tricky Quarto/CSS syntax and some code examples.</small></p>
-<p>Questions?</p>
+<p><small>Press “S” to view with speaker notes. <a href="https://github.com/papsti/talks/tree/main/2026-12-09_pipelines">Source code</a> also available.</small> <br> <br> <strong>Questions?</strong> <br> <br> <br> <br> <small>Thoughts and errors my own; AI used for brainstorming ideas and to generate tricky Quarto/CSS syntax and some code examples.</small></p>
 
 </section>
     </div>
